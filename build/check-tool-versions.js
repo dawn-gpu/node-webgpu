@@ -34,12 +34,18 @@ function compareVersions(a, b) {
 }
 
 // dawn's go.mod states a minimum. Go downloads a newer toolchain on demand, so
-// the CI pin only has to be >= that, not equal to it.
+// the CI pin only has to be >= that, not equal to it. With check-latest, a pin
+// ending in .x takes the newest release in that series, so only the series is
+// compared: 1.26.x satisfies go 1.26.11, but not go 1.27.
 function checkGo() {
   const required = extract(`${kDawnPath}/go.mod`, /^go (\d[\d.]*)$/m, 'the go directive');
   const pinned = extract(kWorkflowPath, /go-version: *'([^']+)'/, 'go-version');
   const normalized = pinned.replace(/\.x$/, '');
-  return compareVersions(normalized, required) < 0
+  const takesLatest = normalized !== pinned && /check-latest: *true/.test(read(kWorkflowPath));
+  const comparable = takesLatest
+    ? required.split('.').slice(0, normalized.split('.').length).join('.')
+    : required;
+  return compareVersions(normalized, comparable) < 0
     ? {level: 'error', message: `Go: CI pins ${pinned} but dawn's go.mod requires >= ${required}`}
     : {level: 'ok', message: `Go: CI pins ${pinned}, dawn's go.mod requires >= ${required}`};
 }

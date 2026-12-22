@@ -65,6 +65,8 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version: '1.26.x'
+          # Resolve .x to the newest release, not an older one cached on the runner.
+          check-latest: true
 
       - name: Print env
         run: |
