@@ -35,7 +35,7 @@
     "types.d.ts"
   ],
   "dependencies": {
-    "@webgpu/types": "^0.1.72",
+    "@webgpu/types": "^0.1.74",
     "debug": "^4.4.0"
   },
   "devDependencies": {
